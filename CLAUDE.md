@@ -155,7 +155,7 @@ Empleado: su id está en `usuario.empleado.id` (perfil). Cliente: usar `usuario.
 ## 6. Estado actual
 
 > **Actualización (rama `feature/fase-0-base`):** Fases 0, 1, 2 y 3 implementadas en código (lint y build pasan),
-> pendiente probarlas contra el API con datos. Falta Fase 4 (script `datos-iniciales/`) y Fase 5 (pulido/defensa).
+> pendiente probarlas contra el API con datos. Fase 4 lista en `datos-iniciales/` (ver su README). Falta Fase 5 (pulido/defensa).
 > Notas: `cancelar` solo funciona si el estado tiene `permiteCancelacionCliente` (solo Pendiente en el seed);
 > el API compara la fecha "hoy" con `new Date("YYYY-MM-DD")` y en Costa Rica puede rechazar citas para el mismo día.
 > Usar `/citas/agenda-empleado/:id` (no `/empleados/:id/agenda`, que corre la fecha por zona horaria).
