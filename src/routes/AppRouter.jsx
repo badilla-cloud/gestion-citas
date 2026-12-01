@@ -26,7 +26,6 @@ import EmpleadosListadoPage from "@/pages/empleados/EmpleadosListadoPage";
 import EmpleadoDetallePage from "@/pages/empleados/EmpleadoDetallePage";
 import EmpleadoCrearPage from "@/pages/empleados/EmpleadoCrearPage";
 import EmpleadoEditarPage from "@/pages/empleados/EmpleadoEditarPage";
-import EmpleadoServiciosPage from "@/pages/empleados/EmpleadoServiciosPage";
 // Horarios y restricciones
 import HorariosListadoPage from "@/pages/horarios/HorariosListadoPage";
 import RestriccionesListadoPage from "@/pages/restricciones/RestriccionesListadoPage";
@@ -37,6 +36,7 @@ import CitaDetallePage from "@/pages/citas/CitaDetallePage";
 import CitaCrearPage from "@/pages/citas/CitaCrearPage";
 import CitaEditarPage from "@/pages/citas/CitaEditarPage";
 import AgendaDiariaPage from "@/pages/agenda/AgendaDiariaPage";
+import DisponibilidadPage from "@/pages/citas/DisponibilidadPage";
 // 404
 import NotFound from "@/pages/NotFound";
 
@@ -65,6 +65,7 @@ export function AppRouter() {
           <Route path={PATHS.HORARIOS} element={<HorariosListadoPage />} />
           <Route path={PATHS.CITAS} element={<CitasListadoPage />} />
           <Route path={PATHS.CITA_DETALLE} element={<CitaDetallePage />} />
+          <Route path={PATHS.DISPONIBILIDAD} element={<DisponibilidadPage />} />
         </Route>
 
         {/* Administrador y Empleado */}
@@ -85,7 +86,6 @@ export function AppRouter() {
           <Route path={PATHS.ADICIONAL_EDITAR} element={<AdicionalEditarPage />} />
           <Route path={PATHS.EMPLEADO_CREAR} element={<EmpleadoCrearPage />} />
           <Route path={PATHS.EMPLEADO_EDITAR} element={<EmpleadoEditarPage />} />
-          <Route path={PATHS.EMPLEADO_SERVICIOS} element={<EmpleadoServiciosPage />} />
           <Route path={PATHS.AGENDA} element={<AgendaDiariaPage />} />
         </Route>
 

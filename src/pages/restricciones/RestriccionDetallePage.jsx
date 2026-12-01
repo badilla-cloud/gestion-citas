@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/common/PageHeader";
 import { useApi } from "@/hooks/useApi";
 import { fechaLarga } from "@/lib/formato";
 import { construirRuta, PATHS } from "@/routes/paths";
-import { textoAfecta, textoHorario } from "./RestriccionesListadoPage";
+import { textoAfecta, textoHorario } from "@/lib/restricciones";
 
 // ==========================================================
 // DETALLE DE LA RESTRICCIÓN  (GET /restricciones-horario/:id)

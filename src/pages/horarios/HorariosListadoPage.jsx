@@ -10,6 +10,7 @@ import { useApi } from "@/hooks/useApi";
 import { hora12 } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 import { SOLO_ADMIN } from "@/routes/roles";
+import { HorarioDetalleDialog } from "./HorarioDetalleDialog";
 
 // ==========================================================
 // HORARIOS DE ATENCIÓN  (GET /horarios-atencion y GET /dias-semana)
@@ -38,7 +39,7 @@ export default function HorariosListadoPage() {
     <section>
       <PageHeader
         titulo="Horarios de atención"
-        descripcion="Días y horas en que el establecimiento atiende citas."
+        descripcion="Días y horas en que el establecimiento atiende citas. Haga clic en una franja para ver su detalle."
       />
 
       <EstadoConsulta
@@ -80,10 +81,17 @@ export default function HorariosListadoPage() {
                   <ul className="space-y-2">
                     {dia.franjas.map((f) => (
                       <li key={f.id} className="flex items-center justify-between gap-2 text-sm">
-                        <span className="flex items-center gap-2 whitespace-nowrap">
-                          <Clock className="size-4 text-primary" aria-hidden="true" />
-                          {hora12(f.horaInicio)} – {hora12(f.horaFin)}
-                        </span>
+                        {/* Al hacer clic se abre el detalle del horario */}
+                        <HorarioDetalleDialog id={f.id}>
+                          <button
+                            type="button"
+                            className="flex items-center gap-2 rounded whitespace-nowrap hover:text-primary hover:underline"
+                            title="Ver detalle del horario"
+                          >
+                            <Clock className="size-4 text-primary" aria-hidden="true" />
+                            {hora12(f.horaInicio)} – {hora12(f.horaFin)}
+                          </button>
+                        </HorarioDetalleDialog>
                         {/* Solo el administrador ve las franjas inactivas */}
                         {esAdmin && !f.activo && <EstadoBadge activo={false} />}
                       </li>

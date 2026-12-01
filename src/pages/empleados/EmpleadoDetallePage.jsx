@@ -1,16 +1,21 @@
-import { Ban, BriefcaseBusiness, CalendarCheck, Pencil, UserRound } from "lucide-react";
+import { Ban, BriefcaseBusiness, CalendarCheck, CalendarDays, Pencil, UserRound } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 
-import { obtenerEmpleado } from "@/api/empleados.service";
+import { cambiarEstadoEmpleado, obtenerEmpleado } from "@/api/empleados.service";
+import { AgendaEmpleadoPanel } from "@/components/citas/AgendaEmpleadoPanel";
+import { BotonCambiarEstado } from "@/components/common/BotonCambiarEstado";
 import { BotonVolver } from "@/components/common/BotonVolver";
 import { DatoDetalle } from "@/components/common/DatoDetalle";
 import { EstadoBadge } from "@/components/common/EstadoBadge";
+import { EstadoCitaBadge } from "@/components/common/EstadoCitaBadge";
 import { EstadoConsulta } from "@/components/common/EstadoConsulta";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { useApi } from "@/hooks/useApi";
+import { citaPendienteOConfirmada } from "@/lib/citas";
 import { colones, duracion, fechaLarga, hora12, nombreCompleto } from "@/lib/formato";
+import { textoHorario } from "@/lib/restricciones";
 import { construirRuta, PATHS } from "@/routes/paths";
 import { SOLO_ADMIN } from "@/routes/roles";
 
@@ -29,14 +34,20 @@ function Bloque({ icono: Icono, titulo, children }) {
 
 // ==========================================================
 // DETALLE DEL EMPLEADO  (GET /empleados/:id)
-// Editar y asignar servicios es solo para el Administrador.
+// Editar (incluye asignar servicios) y activar/desactivar es solo
+// para el Administrador. La agenda la ve el Administrador o el
+// propio empleado.
 // ==========================================================
 export default function EmpleadoDetallePage() {
   const { id } = useParams();
-  const { rol } = useAuth();
+  const { rol, usuario } = useAuth();
   const esAdmin = SOLO_ADMIN.includes(rol);
+  const esElMismo = usuario?.empleado?.id === Number(id);
 
   const { datos: empleado, cargando, error, recargar } = useApi(() => obtenerEmpleado(id), [id]);
+
+  // Regla del API: no se desactiva un empleado con citas pendientes o confirmadas
+  const tieneCitasActivas = empleado?.citas?.some(citaPendienteOConfirmada);
 
   return (
     <section>
@@ -47,12 +58,13 @@ export default function EmpleadoDetallePage() {
         <BotonVolver a={PATHS.EMPLEADOS} />
         {esAdmin && empleado && (
           <>
-            <Button variant="outline" asChild>
-              <Link to={construirRuta(PATHS.EMPLEADO_SERVICIOS, { id })}>
-                <BriefcaseBusiness />
-                Servicios
-              </Link>
-            </Button>
+            <BotonCambiarEstado
+              activo={empleado.activo}
+              entidad="empleado"
+              onCambiar={(activo) => cambiarEstadoEmpleado(id, activo)}
+              onListo={recargar}
+              motivoBloqueo={tieneCitasActivas ? "Tiene citas pendientes o confirmadas; no se puede desactivar." : null}
+            />
             <Button asChild>
               <Link to={construirRuta(PATHS.EMPLEADO_EDITAR, { id })}>
                 <Pencil />
@@ -75,6 +87,10 @@ export default function EmpleadoDetallePage() {
                 <DatoDetalle etiqueta="Especialidad">{empleado.especialidad?.nombre}</DatoDetalle>
                 <DatoDetalle etiqueta="Estado">
                   <EstadoBadge activo={empleado.activo} />
+                </DatoDetalle>
+                <DatoDetalle etiqueta="Cantidad de citas">{String(empleado.citas?.length ?? 0)}</DatoDetalle>
+                <DatoDetalle etiqueta="Citas pendientes o confirmadas">
+                  {String(empleado.citas?.filter(citaPendienteOConfirmada).length ?? 0)}
                 </DatoDetalle>
                 <div className="sm:col-span-2">
                   <DatoDetalle etiqueta="Descripción">{empleado.descripcion}</DatoDetalle>
@@ -115,6 +131,7 @@ export default function EmpleadoDetallePage() {
                       >
                         {fechaLarga(r.fecha)}
                       </Link>
+                      <span className="ml-2 text-xs text-muted-foreground">{textoHorario(r)}</span>
                       <p className="text-muted-foreground">{r.motivo}</p>
                     </li>
                   ))}
@@ -138,13 +155,15 @@ export default function EmpleadoDetallePage() {
                     </thead>
                     <tbody className="divide-y">
                       {empleado.citas.slice(0, 8).map((c) => (
-                        <tr key={c.id}>
+                        <tr key={c.id} className="hover:bg-muted/40">
                           <td className="py-2 pr-3 whitespace-nowrap">
                             {fechaLarga(c.fecha)} · {hora12(c.horaInicio)}
                           </td>
                           <td className="py-2 pr-3">{nombreCompleto(c.cliente)}</td>
                           <td className="py-2 pr-3">{c.servicio?.nombre}</td>
-                          <td className="py-2">{c.estadoCita?.nombre}</td>
+                          <td className="py-2">
+                            <EstadoCitaBadge estado={c.estadoCita} />
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -154,6 +173,15 @@ export default function EmpleadoDetallePage() {
                 <p className="text-sm text-muted-foreground">No tiene citas registradas.</p>
               )}
             </Bloque>
+
+            {/* Agenda: el Administrador ve cualquiera; el Empleado solo la propia */}
+            {(esAdmin || esElMismo) && (
+              <div className="lg:col-span-2">
+                <Bloque icono={CalendarDays} titulo="Agenda del empleado">
+                  <AgendaEmpleadoPanel empleadoId={id} />
+                </Bloque>
+              </div>
+            )}
           </div>
         )}
       </EstadoConsulta>
