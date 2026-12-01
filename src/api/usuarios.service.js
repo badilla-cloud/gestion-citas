@@ -16,8 +16,14 @@ export async function obtenerPerfil() {
   return obtenerDatos(respuesta);
 }
 
-// GET /usuarios?rol=Cliente  ->  lista de usuarios (se usará en los siguientes avances)
+// GET /usuarios?rol=Cliente  ->  lista de usuarios filtrada por rol
 export async function obtenerUsuarios(rol) {
   const respuesta = await apiClient.get("/usuarios", { params: rol ? { rol } : {} });
   return obtenerDatos(respuesta);
+}
+
+// POST /usuarios/registro  (público)  ->  crea siempre un usuario con rol Cliente
+// { nombre, primerApellido, segundoApellido, correo, telefono, password }
+export async function registrarCliente(datos) {
+  return obtenerDatos(await apiClient.post("/usuarios/registro", datos));
 }

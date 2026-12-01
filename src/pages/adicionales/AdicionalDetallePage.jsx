@@ -1,7 +1,8 @@
 import { Pencil, Sparkles } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 
-import { obtenerAdicional } from "@/api/adicionales.service";
+import { cambiarEstadoAdicional, obtenerAdicional } from "@/api/adicionales.service";
+import { BotonCambiarEstado } from "@/components/common/BotonCambiarEstado";
 import { BotonVolver } from "@/components/common/BotonVolver";
 import { DatoDetalle } from "@/components/common/DatoDetalle";
 import { EstadoBadge } from "@/components/common/EstadoBadge";
@@ -29,12 +30,20 @@ export default function AdicionalDetallePage() {
       <PageHeader titulo={adicional?.nombre ?? "Detalle del adicional"} descripcion="Servicio adicional para las citas.">
         <BotonVolver a={PATHS.ADICIONALES} />
         {esAdmin && adicional && (
-          <Button asChild>
-            <Link to={construirRuta(PATHS.ADICIONAL_EDITAR, { id })}>
-              <Pencil />
-              Editar
-            </Link>
-          </Button>
+          <>
+            <BotonCambiarEstado
+              activo={adicional.activo}
+              entidad="adicional"
+              onCambiar={(activo) => cambiarEstadoAdicional(id, activo)}
+              onListo={recargar}
+            />
+            <Button asChild>
+              <Link to={construirRuta(PATHS.ADICIONAL_EDITAR, { id })}>
+                <Pencil />
+                Editar
+              </Link>
+            </Button>
+          </>
         )}
       </PageHeader>
 

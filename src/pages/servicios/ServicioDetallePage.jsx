@@ -1,7 +1,8 @@
 import { BriefcaseBusiness, Clock, Pencil, Users } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 
-import { obtenerServicio } from "@/api/servicios.service";
+import { cambiarEstadoServicio, obtenerServicio } from "@/api/servicios.service";
+import { BotonCambiarEstado } from "@/components/common/BotonCambiarEstado";
 import { BotonVolver } from "@/components/common/BotonVolver";
 import { DatoDetalle } from "@/components/common/DatoDetalle";
 import { ImagenApi } from "@/components/common/ImagenApi";
@@ -11,6 +12,7 @@ import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { useApi } from "@/hooks/useApi";
+import { citaPendienteOConfirmada } from "@/lib/citas";
 import { colones, duracion, fechaLarga, nombreCompleto } from "@/lib/formato";
 import { construirRuta, PATHS } from "@/routes/paths";
 import { ADMIN_Y_EMPLEADO, SOLO_ADMIN } from "@/routes/roles";
@@ -26,17 +28,30 @@ export default function ServicioDetallePage() {
 
   const { datos: servicio, cargando, error, recargar } = useApi(() => obtenerServicio(id), [id]);
 
+  // Regla del API: no se desactiva un servicio con citas pendientes o confirmadas.
+  // Se valida antes con los datos del detalle para avisarlo en pantalla.
+  const tieneCitasActivas = servicio?.citas?.some(citaPendienteOConfirmada);
+
   return (
     <section>
       <PageHeader titulo={servicio?.nombre ?? "Detalle del servicio"} descripcion="Información completa del servicio.">
         <BotonVolver a={PATHS.SERVICIOS} />
         {esAdmin && servicio && (
-          <Button asChild>
-            <Link to={construirRuta(PATHS.SERVICIO_EDITAR, { id })}>
-              <Pencil />
-              Editar
-            </Link>
-          </Button>
+          <>
+            <BotonCambiarEstado
+              activo={servicio.activo}
+              entidad="servicio"
+              onCambiar={(activo) => cambiarEstadoServicio(id, activo)}
+              onListo={recargar}
+              motivoBloqueo={tieneCitasActivas ? "Tiene citas pendientes o confirmadas; no se puede desactivar." : null}
+            />
+            <Button asChild>
+              <Link to={construirRuta(PATHS.SERVICIO_EDITAR, { id })}>
+                <Pencil />
+                Editar
+              </Link>
+            </Button>
+          </>
         )}
       </PageHeader>
 

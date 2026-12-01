@@ -4,16 +4,26 @@ import { Link } from "react-router-dom";
 
 import { obtenerEspecialidades } from "@/api/catalogos.service";
 import { obtenerEmpleados } from "@/api/empleados.service";
-import { CampoBusqueda, SelectFiltro } from "@/components/common/CampoBusqueda";
+import { CampoBusqueda, SelectFiltro, SelectorOrden } from "@/components/common/CampoBusqueda";
 import { EstadoBadge } from "@/components/common/EstadoBadge";
 import { EstadoConsulta } from "@/components/common/EstadoConsulta";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { useApi } from "@/hooks/useApi";
+import { ordenarLista } from "@/lib/ordenar";
 import { nombreCompleto, normalizar } from "@/lib/formato";
 import { construirRuta, PATHS } from "@/routes/paths";
 import { SOLO_ADMIN } from "@/routes/roles";
+
+// Opciones de ordenamiento que el usuario puede elegir
+const OPCIONES_ORDEN = [
+  { valor: "nombre-asc", texto: "Nombre (A-Z)", obtener: (e) => nombreCompleto(e.usuario) },
+  { valor: "nombre-desc", texto: "Nombre (Z-A)", obtener: (e) => nombreCompleto(e.usuario), descendente: true },
+  { valor: "codigo-asc", texto: "Código", obtener: (e) => e.codigoEmpleado },
+  { valor: "especialidad-asc", texto: "Especialidad", obtener: (e) => e.especialidad?.nombre },
+  { valor: "citas-desc", texto: "Más citas", obtener: (e) => e._count?.citas ?? 0, descendente: true },
+];
 
 // ==========================================================
 // LISTADO DE EMPLEADOS  (GET /empleados y GET /especialidades)
@@ -29,14 +39,15 @@ export default function EmpleadosListadoPage() {
   const [busqueda, setBusqueda] = useState("");
   const [especialidadId, setEspecialidadId] = useState("todas");
   const [estado, setEstado] = useState("todos");
+  const [orden, setOrden] = useState("nombre-asc");
 
-  const filtrados = (empleados ?? []).filter((e) => {
+  const filtrados = ordenarLista((empleados ?? []).filter((e) => {
     if (estado === "activos" && !e.activo) return false;
     if (estado === "inactivos" && e.activo) return false;
     if (especialidadId !== "todas" && e.especialidadId !== Number(especialidadId)) return false;
     const texto = `${nombreCompleto(e.usuario)} ${e.codigoEmpleado} ${e.usuario?.correo}`;
     return normalizar(texto).includes(normalizar(busqueda));
-  });
+  }), OPCIONES_ORDEN, orden);
 
   return (
     <section>
@@ -72,6 +83,7 @@ export default function EmpleadosListadoPage() {
             { valor: "inactivos", texto: "Inactivos" },
           ]}
         />
+        <SelectorOrden valor={orden} onCambiar={setOrden} opciones={OPCIONES_ORDEN} />
       </div>
 
       <EstadoConsulta
