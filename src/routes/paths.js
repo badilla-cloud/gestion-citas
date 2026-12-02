@@ -30,7 +30,6 @@ export const PATHS = {
   EMPLEADO_CREAR: "/empleados/crear",
   EMPLEADO_DETALLE: "/empleados/:id",
   EMPLEADO_EDITAR: "/empleados/:id/editar",
-  EMPLEADO_SERVICIOS: "/empleados/:id/servicios",
 
   // Horarios de atención
   HORARIOS: "/horarios",
@@ -44,6 +43,9 @@ export const PATHS = {
   CITA_CREAR: "/citas/crear",
   CITA_DETALLE: "/citas/:id",
   CITA_EDITAR: "/citas/:id/editar",
+
+  // Consulta de disponibilidad (los tres roles)
+  DISPONIBILIDAD: "/disponibilidad",
 
   // Agenda diaria del establecimiento
   AGENDA: "/agenda",

@@ -4,25 +4,26 @@ import { Link } from "react-router-dom";
 
 import { obtenerTiposRestriccion } from "@/api/catalogos.service";
 import { obtenerRestricciones } from "@/api/restricciones.service";
-import { CampoBusqueda, SelectFiltro } from "@/components/common/CampoBusqueda";
+import { CampoBusqueda, SelectFiltro, SelectorOrden } from "@/components/common/CampoBusqueda";
 import { EstadoBadge } from "@/components/common/EstadoBadge";
 import { EstadoConsulta } from "@/components/common/EstadoConsulta";
 import { PageHeader } from "@/components/common/PageHeader";
 import { Button } from "@/components/ui/button";
 import { useApi } from "@/hooks/useApi";
-import { fechaLarga, hora12, nombreCompleto, normalizar } from "@/lib/formato";
+import { fechaLarga, normalizar } from "@/lib/formato";
+import { ordenarLista } from "@/lib/ordenar";
+import { textoAfecta, textoHorario } from "@/lib/restricciones";
+import { hoyISO } from "@/lib/tiempo";
 import { construirRuta, PATHS } from "@/routes/paths";
 
-// Texto del horario afectado por la restricción
-export function textoHorario(r) {
-  if (r.todoElDia || !r.horaInicio) return "Todo el día";
-  return `${hora12(r.horaInicio)} – ${hora12(r.horaFin)}`;
-}
-
-// A quién afecta: un empleado o todo el establecimiento
-export function textoAfecta(r) {
-  return r.empleado ? nombreCompleto(r.empleado.usuario) : "Todo el establecimiento";
-}
+// Opciones de ordenamiento que el usuario puede elegir
+const OPCIONES_ORDEN = [
+  { valor: "fecha-asc", texto: "Fecha (más próxima)", obtener: (r) => `${r.fecha} ${r.horaInicio ?? "00:00"}` },
+  { valor: "fecha-desc", texto: "Fecha (más reciente)", obtener: (r) => `${r.fecha} ${r.horaInicio ?? "00:00"}`, descendente: true },
+  { valor: "afecta-asc", texto: "Afecta a", obtener: (r) => textoAfecta(r) },
+  { valor: "tipo-asc", texto: "Tipo", obtener: (r) => r.tipoRestriccion?.nombre },
+  { valor: "motivo-asc", texto: "Motivo", obtener: (r) => r.motivo },
+];
 
 // ==========================================================
 // RESTRICCIONES DE HORARIO  (GET /restricciones-horario)
@@ -35,17 +36,20 @@ export default function RestriccionesListadoPage() {
   const [busqueda, setBusqueda] = useState("");
   const [tipoId, setTipoId] = useState("todos");
   const [periodo, setPeriodo] = useState("proximas");
+  const [orden, setOrden] = useState("fecha-asc");
 
-  const hoy = new Date().toLocaleDateString("en-CA"); // "YYYY-MM-DD" de hoy
+  const hoy = hoyISO(); // "YYYY-MM-DD" de hoy
 
-  const filtradas = (restricciones ?? [])
-    .filter((r) => {
+  const filtradas = ordenarLista(
+    (restricciones ?? []).filter((r) => {
       if (tipoId !== "todos" && r.tipoRestriccionId !== Number(tipoId)) return false;
       if (periodo === "proximas" && r.fecha < hoy) return false;
       if (periodo === "pasadas" && r.fecha >= hoy) return false;
       return normalizar(`${r.motivo} ${textoAfecta(r)}`).includes(normalizar(busqueda));
-    })
-    .sort((a, b) => (periodo === "pasadas" ? b.fecha.localeCompare(a.fecha) : a.fecha.localeCompare(b.fecha)));
+    }),
+    OPCIONES_ORDEN,
+    orden
+  );
 
   return (
     <section>
@@ -72,6 +76,7 @@ export default function RestriccionesListadoPage() {
             { valor: "todas", texto: "Todas" },
           ]}
         />
+        <SelectorOrden valor={orden} onCambiar={setOrden} opciones={OPCIONES_ORDEN} />
       </div>
 
       <EstadoConsulta

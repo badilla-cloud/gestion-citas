@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { obtenerAdicionales } from "@/api/adicionales.service";
-import { CampoBusqueda, SelectFiltro } from "@/components/common/CampoBusqueda";
+import { CampoBusqueda, SelectFiltro, SelectorOrden } from "@/components/common/CampoBusqueda";
 import { EstadoBadge } from "@/components/common/EstadoBadge";
 import { EstadoConsulta } from "@/components/common/EstadoConsulta";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -11,8 +11,17 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { useApi } from "@/hooks/useApi";
 import { colones, normalizar } from "@/lib/formato";
+import { ordenarLista } from "@/lib/ordenar";
 import { construirRuta, PATHS } from "@/routes/paths";
 import { SOLO_ADMIN } from "@/routes/roles";
+
+// Opciones de ordenamiento que el usuario puede elegir
+const OPCIONES_ORDEN = [
+  { valor: "nombre-asc", texto: "Nombre (A-Z)", obtener: (a) => a.nombre },
+  { valor: "nombre-desc", texto: "Nombre (Z-A)", obtener: (a) => a.nombre, descendente: true },
+  { valor: "precio-asc", texto: "Menor precio", obtener: (a) => Number(a.precio) },
+  { valor: "precio-desc", texto: "Mayor precio", obtener: (a) => Number(a.precio), descendente: true },
+];
 
 // ==========================================================
 // LISTADO DE SERVICIOS ADICIONALES  (GET /servicios-adicionales)
@@ -25,13 +34,14 @@ export default function AdicionalesListadoPage() {
   const { datos: adicionales, cargando, error, recargar } = useApi(obtenerAdicionales);
   const [busqueda, setBusqueda] = useState("");
   const [estado, setEstado] = useState("todos");
+  const [orden, setOrden] = useState("nombre-asc");
 
-  const filtrados = (adicionales ?? []).filter((a) => {
+  const filtrados = ordenarLista((adicionales ?? []).filter((a) => {
     if (!esAdmin && !a.activo) return false;
     if (estado === "activos" && !a.activo) return false;
     if (estado === "inactivos" && a.activo) return false;
     return normalizar(`${a.nombre} ${a.descripcion}`).includes(normalizar(busqueda));
-  });
+  }), OPCIONES_ORDEN, orden);
 
   return (
     <section>
@@ -60,6 +70,7 @@ export default function AdicionalesListadoPage() {
             ]}
           />
         )}
+        <SelectorOrden valor={orden} onCambiar={setOrden} opciones={OPCIONES_ORDEN} />
       </div>
 
       <EstadoConsulta

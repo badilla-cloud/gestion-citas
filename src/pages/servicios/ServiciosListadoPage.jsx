@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 
 import { obtenerEspecialidades } from "@/api/catalogos.service";
 import { obtenerServicios } from "@/api/servicios.service";
-import { CampoBusqueda, SelectFiltro } from "@/components/common/CampoBusqueda";
+import { CampoBusqueda, SelectFiltro, SelectorOrden } from "@/components/common/CampoBusqueda";
 import { ImagenApi } from "@/components/common/ImagenApi";
 import { EstadoBadge } from "@/components/common/EstadoBadge";
 import { EstadoConsulta } from "@/components/common/EstadoConsulta";
@@ -13,8 +13,19 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { useApi } from "@/hooks/useApi";
 import { colones, duracion, normalizar } from "@/lib/formato";
+import { ordenarLista } from "@/lib/ordenar";
 import { construirRuta, PATHS } from "@/routes/paths";
 import { SOLO_ADMIN } from "@/routes/roles";
+
+// Opciones de ordenamiento que el usuario puede elegir
+const OPCIONES_ORDEN = [
+  { valor: "nombre-asc", texto: "Nombre (A-Z)", obtener: (s) => s.nombre },
+  { valor: "nombre-desc", texto: "Nombre (Z-A)", obtener: (s) => s.nombre, descendente: true },
+  { valor: "precio-asc", texto: "Menor precio", obtener: (s) => Number(s.precioBase) },
+  { valor: "precio-desc", texto: "Mayor precio", obtener: (s) => Number(s.precioBase), descendente: true },
+  { valor: "duracion-asc", texto: "Menor duración", obtener: (s) => s.duracionMinutos },
+  { valor: "duracion-desc", texto: "Mayor duración", obtener: (s) => s.duracionMinutos, descendente: true },
+];
 
 // ==========================================================
 // LISTADO DE SERVICIOS  (GET /servicios y GET /especialidades)
@@ -31,14 +42,15 @@ export default function ServiciosListadoPage() {
   const [busqueda, setBusqueda] = useState("");
   const [especialidadId, setEspecialidadId] = useState("todas");
   const [estado, setEstado] = useState("todos");
+  const [orden, setOrden] = useState("nombre-asc");
 
-  const filtrados = (servicios ?? []).filter((s) => {
+  const filtrados = ordenarLista((servicios ?? []).filter((s) => {
     if (!esAdmin && !s.activo) return false;
     if (esAdmin && estado === "activos" && !s.activo) return false;
     if (esAdmin && estado === "inactivos" && s.activo) return false;
     if (especialidadId !== "todas" && s.especialidadId !== Number(especialidadId)) return false;
     return normalizar(`${s.nombre} ${s.descripcion}`).includes(normalizar(busqueda));
-  });
+  }), OPCIONES_ORDEN, orden);
 
   const opcionesEspecialidad = [
     { valor: "todas", texto: "Todas las especialidades" },
@@ -74,6 +86,7 @@ export default function ServiciosListadoPage() {
             ]}
           />
         )}
+        <SelectorOrden valor={orden} onCambiar={setOrden} opciones={OPCIONES_ORDEN} />
       </div>
 
       <EstadoConsulta
