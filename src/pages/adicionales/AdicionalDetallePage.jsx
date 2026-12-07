@@ -20,8 +20,8 @@ import { SOLO_ADMIN } from "@/routes/roles";
 // ==========================================================
 export default function AdicionalDetallePage() {
   const { id } = useParams();
-  const { rol } = useAuth();
-  const esAdmin = SOLO_ADMIN.includes(rol);
+  const { tieneRol } = useAuth();
+  const esAdmin = tieneRol(SOLO_ADMIN);
 
   const { datos: adicional, cargando, error, recargar } = useApi(() => obtenerAdicional(id), [id]);
 

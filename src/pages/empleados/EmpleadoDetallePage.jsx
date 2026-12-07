@@ -40,8 +40,8 @@ function Bloque({ icono: Icono, titulo, children }) {
 // ==========================================================
 export default function EmpleadoDetallePage() {
   const { id } = useParams();
-  const { rol, usuario } = useAuth();
-  const esAdmin = SOLO_ADMIN.includes(rol);
+  const { usuario, tieneRol } = useAuth();
+  const esAdmin = tieneRol(SOLO_ADMIN);
   const esElMismo = usuario?.empleado?.id === Number(id);
 
   const { datos: empleado, cargando, error, recargar } = useApi(() => obtenerEmpleado(id), [id]);

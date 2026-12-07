@@ -28,8 +28,8 @@ const OPCIONES_ORDEN = [
 // En pantallas grandes se ve como tabla y en celular como tarjetas.
 // ==========================================================
 export default function AdicionalesListadoPage() {
-  const { rol } = useAuth();
-  const esAdmin = SOLO_ADMIN.includes(rol);
+  const { tieneRol } = useAuth();
+  const esAdmin = tieneRol(SOLO_ADMIN);
 
   const { datos: adicionales, cargando, error, recargar } = useApi(obtenerAdicionales);
   const [busqueda, setBusqueda] = useState("");
