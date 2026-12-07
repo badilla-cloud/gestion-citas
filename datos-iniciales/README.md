@@ -26,6 +26,14 @@ tiene un endpoint para crearlas.
    Variables opcionales: `API_URL`, `ADMIN_CORREO`, `ADMIN_PASSWORD`.
 3. **(Opcional) Finalizadas en el pasado.** El API no acepta citas con fecha pasada, así que el script crea las
    finalizadas en fechas futuras. Para moverlas a días anteriores a hoy, ejecutar `03-finalizadas-en-el-pasado.sql`.
+4. **Imágenes de los servicios.** Le pone a cada servicio su imagen de presentación (carpeta `imagenes/`),
+   subiéndola con `POST /images/upload` y guardándola con `PUT /servicios/:id`, igual que la pantalla Editar servicio:
+
+   ```bash
+   node datos-iniciales/04-imagenes-servicios.mjs
+   ```
+
+   Solo cambia los servicios que todavía no tienen imagen. Para reemplazarlas todas: agregar `--todas`.
 
 Para empezar de cero: `npm run reset` en el API (borra toda la base) y repetir los pasos.
 
