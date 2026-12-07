@@ -15,7 +15,7 @@ const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // por medio de AuthContext.
 // ==========================================================
 export default function LoginPage() {
-  const { iniciarSesion, autenticado } = useAuth();
+  const { iniciarSesion, autenticado, sesionExpirada } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const destino = location.state?.desde ?? PATHS.INICIO;
@@ -74,6 +74,12 @@ export default function LoginPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Iniciar sesión</h1>
           <p className="text-sm text-muted-foreground">Ingrese con su correo y contraseña.</p>
         </div>
+
+        {sesionExpirada && !errorApi && (
+          <p role="status" className="mb-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            Su sesión venció. Ingrese de nuevo para continuar.
+          </p>
+        )}
 
         {errorApi && (
           <p role="alert" className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">

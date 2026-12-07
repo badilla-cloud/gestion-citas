@@ -33,8 +33,8 @@ const OPCIONES_ORDEN = [
 // Empleado y Cliente solo ven los activos.
 // ==========================================================
 export default function ServiciosListadoPage() {
-  const { rol } = useAuth();
-  const esAdmin = SOLO_ADMIN.includes(rol);
+  const { tieneRol } = useAuth();
+  const esAdmin = tieneRol(SOLO_ADMIN);
 
   const { datos: servicios, cargando, error, recargar } = useApi(obtenerServicios);
   const { datos: especialidades } = useApi(obtenerEspecialidades);

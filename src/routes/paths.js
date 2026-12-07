@@ -50,6 +50,9 @@ export const PATHS = {
   // Agenda diaria del establecimiento
   AGENDA: "/agenda",
 
+  // Sesión iniciada, pero el rol no tiene permiso
+  NO_AUTORIZADO: "/no-autorizado",
+
   // Cualquier ruta que no exista
   NO_ENCONTRADA: "*",
 };

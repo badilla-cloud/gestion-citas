@@ -18,8 +18,8 @@ import { HorarioDetalleDialog } from "./HorarioDetalleDialog";
 // Los clientes y empleados solo ven las franjas activas.
 // ==========================================================
 export default function HorariosListadoPage() {
-  const { rol } = useAuth();
-  const esAdmin = SOLO_ADMIN.includes(rol);
+  const { tieneRol } = useAuth();
+  const esAdmin = tieneRol(SOLO_ADMIN);
 
   const { datos: horarios, cargando, error, recargar } = useApi(obtenerHorarios);
   const { datos: dias, cargando: cargandoDias, error: errorDias, recargar: recargarDias } = useApi(obtenerDiasSemana);

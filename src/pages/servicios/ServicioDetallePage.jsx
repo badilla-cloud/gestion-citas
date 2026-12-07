@@ -22,9 +22,9 @@ import { ADMIN_Y_EMPLEADO, SOLO_ADMIN } from "@/routes/roles";
 // ==========================================================
 export default function ServicioDetallePage() {
   const { id } = useParams();
-  const { rol } = useAuth();
-  const esAdmin = SOLO_ADMIN.includes(rol);
-  const puedeVerEmpleados = ADMIN_Y_EMPLEADO.includes(rol);
+  const { tieneRol } = useAuth();
+  const esAdmin = tieneRol(SOLO_ADMIN);
+  const puedeVerEmpleados = tieneRol(ADMIN_Y_EMPLEADO);
 
   const { datos: servicio, cargando, error, recargar } = useApi(() => obtenerServicio(id), [id]);
 

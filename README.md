@@ -34,16 +34,20 @@ El API de citas debe correr en http://localhost:3000 (se configura en `.env` con
 | `components/ui/` | Componentes de shadcn/ui |
 | `components/layout/` | `MainLayout`, `Navbar`, `Footer` |
 | `components/common/` | PageHeader, EmptyState, Cargando, ErrorState, EstadoConsulta, EstadoBadge, CampoBusqueda, DatoDetalle, ImagenApi, BotonVolver |
-| `context/` | `AuthContext` (usuario y rol) |
+| `context/` | `AuthContext` (autenticación: usuario, token y rol; autorización: `tieneRol()`) |
 | `hooks/` | `useApi` (patrón carga / error / vacío) |
 | `lib/` | `utils.js` de shadcn y `formato.js` (colones, fechas, horas, nombres) |
 | `pages/` | Una carpeta por módulo + `NotFound.jsx` |
-| `routes/` | `paths.js` (todas las rutas), `roles.js`, `AppRouter.jsx`, `ProtectedRoute.jsx` |
+| `routes/` | `paths.js` (todas las rutas), `roles.js`, `AppRouter.jsx`, `ProtectedRoute.jsx` (exige sesión), `RoleRoute.jsx` (exige rol) |
 
 ## Notas
 - Las rutas se definen una sola vez en `src/routes/paths.js`.
 - Los permisos de cada ruta siguen la matriz de permisos del enunciado.
 - `AuthContext` usa el login real del API; el rol que llega en el perfil decide el menú y los permisos.
+- **Autenticación:** `ProtectedRoute` exige sesión; si no hay, envía al login y luego regresa a la página pedida.
+  Si el API responde 401 con un token vencido, la sesión se cierra sola y el login muestra "Su sesión venció".
+- **Autorización:** `RoleRoute` revisa `tieneRol(rolesPermitidos)`; si el rol no tiene permiso, muestra
+  `/no-autorizado` ("Acceso no autorizado"). Las páginas usan `tieneRol()` para mostrar u ocultar botones.
 
 ## Integrantes (reparto del Avance 1)
 - Alejandro Badilla: base técnica, estructura, rutas, Layout, AuthContext, ProtectedRoute, cliente del API y páginas de Acceso, Perfil, Servicios y Adicionales.

@@ -17,6 +17,24 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+// Nombre del aviso que se envía cuando el token ya no sirve.
+// AuthContext lo escucha para cerrar la sesión.
+export const EVENTO_SESION_EXPIRADA = "sesion-expirada";
+
+// Después de cada respuesta: si el API dice 401 (token vencido o inválido)
+// en una petición que llevaba token, se avisa para cerrar la sesión.
+// El 401 del login (contraseña incorrecta) no cuenta, porque no lleva token.
+apiClient.interceptors.response.use(
+  (respuesta) => respuesta,
+  (error) => {
+    const llevabaToken = Boolean(error.config?.headers?.Authorization);
+    if (error.response?.status === 401 && llevabaToken) {
+      window.dispatchEvent(new Event(EVENTO_SESION_EXPIRADA));
+    }
+    return Promise.reject(error);
+  }
+);
+
 // El API responde siempre { success, message, data }.
 // Esta función devuelve solo "data" para que las páginas trabajen directo con los datos.
 export function obtenerDatos(respuesta) {
