@@ -18,7 +18,7 @@ export default function NotFound() {
         <SearchX className="size-8 text-muted-foreground" aria-hidden="true" />
       </div>
       <p className="text-6xl font-bold text-primary">404</p>
-      <h1 className="text-2xl font-semibold tracking-tight">Página no encontrada</h1>
+      <h1 tabIndex={-1} className="text-2xl font-semibold tracking-tight outline-none">Página no encontrada</h1>
       <p className="max-w-md text-muted-foreground">
         La dirección <code className="rounded bg-muted px-1.5 py-0.5 text-sm">{pathname}</code> no
         existe o fue movida.

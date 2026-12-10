@@ -22,7 +22,7 @@ export default function InicioPage() {
           <CalendarClock className="size-4" aria-hidden="true" />
           Gestión de Citas
         </div>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+        <h1 tabIndex={-1} className="mt-3 text-3xl font-bold tracking-tight outline-none sm:text-4xl">
           {autenticado ? `Hola, ${usuario.nombre}` : "Agende sus citas de forma rápida"}
         </h1>
         <p className="mt-3 max-w-2xl opacity-90">
