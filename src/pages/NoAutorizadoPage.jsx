@@ -19,7 +19,7 @@ export default function NoAutorizadoPage() {
       <div className="flex size-16 items-center justify-center rounded-full bg-destructive/10">
         <ShieldX className="size-8 text-destructive" aria-hidden="true" />
       </div>
-      <h1 className="text-2xl font-semibold tracking-tight">Acceso no autorizado</h1>
+      <h1 tabIndex={-1} className="text-2xl font-semibold tracking-tight outline-none">Acceso no autorizado</h1>
       <p className="max-w-md text-muted-foreground">
         Su usuario{rol ? ` (${rol})` : ""} no tiene permisos para ingresar a esta sección.
       </p>
